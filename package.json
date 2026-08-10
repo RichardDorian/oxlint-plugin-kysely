@@ -1,0 +1,41 @@
+{
+  "name": "oxlint-plugin-kysely",
+  "version": "0.1.0",
+  "description": "Kysely rules for oxlint.",
+  "keywords": [
+    "kysely",
+    "oxlint"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "RichardDorian",
+    "email": "richard.dorian2@proton.me",
+    "url": "https://github.com/RichardDorian"
+  },
+  "type": "module",
+  "scripts": {
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "lint:github": "oxlint --format=github",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@oxlint/plugins": "1.77.0"
+  },
+  "devDependencies": {
+    "oxfmt": "0.62.0",
+    "oxlint": "1.77.0",
+    "oxlint-tsgolint": "7.0.2001",
+    "typescript": "7.0.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.21.0",
+      "onFail": "download"
+    }
+  }
+}
