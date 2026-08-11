@@ -41,25 +41,6 @@ ruleTester.run('no-drop-in-up', rule, {
         await db.schema.dropTable('users').execute();
       };
     `,
-    `
-      import { Kysely } from 'kysely';
-
-      interface Logger {
-        schema: { dropTable(name: string): { execute(): Promise<void> } };
-      }
-
-      export async function up(db: Kysely<any>): Promise<void> {
-        function helper(db: Logger) {
-          return db.schema.dropTable('shadowed').execute();
-        }
-        await helper({} as Logger);
-      }
-    `,
-    `
-      export async function up(logger): Promise<void> {
-        await logger.schema.dropTable('users').execute();
-      }
-    `,
   ],
   invalid: [
     {
@@ -102,13 +83,40 @@ ruleTester.run('no-drop-in-up', rule, {
       errors: [{ message: /dropTable/ }],
     },
     {
-      name: 'untyped db parameter falls back to the `db` naming convention',
+      name: 'flags drops regardless of whether the parameter has a type annotation',
       code: `
         export async function up(db): Promise<void> {
           await db.schema.dropIndex('idx_users_email').execute();
         }
       `,
       errors: [{ message: /dropIndex/ }],
+    },
+    {
+      name: 'flags drops regardless of the parameter name',
+      code: `
+        export async function up(logger): Promise<void> {
+          await logger.schema.dropTable('users').execute();
+        }
+      `,
+      errors: [{ message: /dropTable/ }],
+    },
+    {
+      name: 'flags a drop reached through a shadowed variable of a different declared type',
+      code: `
+        import { Kysely } from 'kysely';
+
+        interface Logger {
+          schema: { dropTable(name: string): { execute(): Promise<void> } };
+        }
+
+        export async function up(db: Kysely<any>): Promise<void> {
+          function helper(db: Logger) {
+            return db.schema.dropTable('shadowed').execute();
+          }
+          await helper({} as Logger);
+        }
+      `,
+      errors: [{ message: /dropTable/ }],
     },
     {
       name: 'multiple drops in the same up are all reported',

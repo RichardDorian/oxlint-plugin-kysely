@@ -1,5 +1,5 @@
 import { defineRule } from '@oxlint/plugins';
-import type { Context, ESTree } from '@oxlint/plugins';
+import type { ESTree } from '@oxlint/plugins';
 
 /**
  * Kysely's schema-dropping methods all follow the `drop<Thing>` naming
@@ -40,37 +40,21 @@ function findEnclosingUpFunction(node: ESTree.Node): FunctionLike | null {
 }
 
 /**
- * There's no type checker available to JS plugins (oxlint's `parserServices`
- * is intentionally empty), so "type aware" here means: read the parameter's
- * declared TS type annotation when present, and only fall back to the `db`
- * naming convention when it's missing (untyped JS, or an inferred type).
- */
-function isKyselyParameter(param: FunctionLike['params'][number]): boolean {
-  if (param.type !== 'Identifier') return false;
-
-  const annotation = param.typeAnnotation?.typeAnnotation;
-  if (!annotation) return param.name === 'db';
-
-  return annotation.type === 'TSTypeReference' && annotation.typeName.type === 'Identifier' && annotation.typeName.name === 'Kysely';
-}
-
-interface ChainInfo {
-  root: ESTree.Node | null;
-  hasSchema: boolean;
-}
-
-/**
  * Walks down a call/member chain (e.g. `db.schema.alterTable('t').dropColumn('c')`)
- * to find its root identifier, noting whether a `.schema` access was seen along the way.
+ * looking for a `.schema` access. This is deliberately structural rather than
+ * identity-based: it doesn't check *whose* `db` this is, so it also catches
+ * drops reached through a shadowed or reassigned variable of a different
+ * declared type — the tradeoff is it can't tell a genuine Kysely schema
+ * builder apart from an unrelated object that happens to expose the same
+ * `.schema.dropX()` shape (in practice, vanishingly rare).
  */
-function walkChain(node: ESTree.Expression): ChainInfo {
-  let current: ESTree.Node = node;
-  let hasSchema = false;
+function chainAccessesSchema(node: ESTree.Node): boolean {
+  let current = node;
 
   while (true) {
     if (current.type === 'MemberExpression') {
       if (!current.computed && current.property.type === 'Identifier' && current.property.name === 'schema') {
-        hasSchema = true;
+        return true;
       }
       current = current.object;
       continue;
@@ -87,27 +71,8 @@ function walkChain(node: ESTree.Expression): ChainInfo {
       current = current.expression;
       continue;
     }
-    break;
+    return false;
   }
-
-  return current.type === 'Identifier' ? { root: current, hasSchema } : { root: null, hasSchema };
-}
-
-/**
- * Confirms `identifier` actually resolves (through scope analysis, not just
- * name matching) to the `up` function's own parameter, so a shadowing local
- * variable named `db` can't trigger a false positive.
- */
-function resolvesToParam(context: Context, identifier: ESTree.Node, param: ESTree.Node): boolean {
-  let scope = context.sourceCode.getScope(identifier);
-  while (scope) {
-    const reference = scope.references.find((candidate) => candidate.identifier === identifier);
-    if (reference) {
-      return reference.resolved?.defs.some((def) => def.type === 'Parameter' && def.name === param) ?? false;
-    }
-    scope = scope.upper as typeof scope;
-  }
-  return false;
 }
 
 export default defineRule({
@@ -128,16 +93,8 @@ export default defineRule({
         const methodName = node.callee.property.name;
         if (!DROP_METHOD_RE.test(methodName)) return;
 
-        const upFunction = findEnclosingUpFunction(node);
-        if (!upFunction) return;
-
-        const [param] = upFunction.params;
-        if (!param || !isKyselyParameter(param)) return;
-
-        const { root, hasSchema } = walkChain(node.callee.object);
-        if (!root || !hasSchema) return;
-
-        if (!resolvesToParam(context, root, param)) return;
+        if (!findEnclosingUpFunction(node)) return;
+        if (!chainAccessesSchema(node.callee.object)) return;
 
         context.report({
           node,
