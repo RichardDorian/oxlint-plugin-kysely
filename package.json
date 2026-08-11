@@ -12,6 +12,10 @@
     "email": "richard.dorian2@proton.me",
     "url": "https://github.com/RichardDorian"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RichardDorian/oxlint-plugin-kysely.git"
+  },
   "files": [
     "dist"
   ],
