@@ -12,6 +12,9 @@
     "email": "richard.dorian2@proton.me",
     "url": "https://github.com/RichardDorian"
   },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "scripts": {
     "fmt": "oxfmt",
