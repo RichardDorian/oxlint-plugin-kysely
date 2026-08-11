@@ -27,7 +27,11 @@ function isUpFunction(node: FunctionLike): boolean {
   if (node.type === 'FunctionDeclaration' && node.id?.name === 'up') return true;
 
   const parent = node.parent;
-  return parent.type === 'VariableDeclarator' && parent.id.type === 'Identifier' && parent.id.name === 'up';
+  return (
+    parent.type === 'VariableDeclarator' &&
+    parent.id.type === 'Identifier' &&
+    parent.id.name === 'up'
+  );
 }
 
 function findEnclosingUpFunction(node: ESTree.Node): FunctionLike | null {
@@ -53,7 +57,11 @@ function chainAccessesSchema(node: ESTree.Node): boolean {
 
   while (true) {
     if (current.type === 'MemberExpression') {
-      if (!current.computed && current.property.type === 'Identifier' && current.property.name === 'schema') {
+      if (
+        !current.computed &&
+        current.property.type === 'Identifier' &&
+        current.property.name === 'schema'
+      ) {
         return true;
       }
       current = current.object;
@@ -79,14 +87,19 @@ export default defineRule({
   meta: {
     type: 'problem',
     docs: {
-      description: "Disallow calling schema-dropping methods (dropTable, dropColumn, dropType, ...) inside a migration's `up` function.",
+      description:
+        "Disallow calling schema-dropping methods (dropTable, dropColumn, dropType, ...) inside a migration's `up` function.",
     },
     schema: [],
   },
   create(context) {
     return {
       CallExpression(node) {
-        if (node.callee.type !== 'MemberExpression' || node.callee.computed || node.callee.property.type !== 'Identifier') {
+        if (
+          node.callee.type !== 'MemberExpression' ||
+          node.callee.computed ||
+          node.callee.property.type !== 'Identifier'
+        ) {
           return;
         }
 
