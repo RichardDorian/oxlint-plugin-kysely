@@ -12,35 +12,44 @@ const ruleTester = new RuleTester({
 
 ruleTester.run('no-drop-in-up', rule, {
   valid: [
-    `
-      import { Kysely } from 'kysely';
+    {
+      name: 'drops in `down` are ignored (function declaration form)',
+      code: `
+        import { Kysely } from 'kysely';
 
-      export async function up(db: Kysely<any>): Promise<void> {
-        await db.schema.createTable('users').addColumn('id', 'integer').execute();
-      }
+        export async function up(db: Kysely<any>): Promise<void> {
+          await db.schema.createTable('users').addColumn('id', 'integer').execute();
+        }
 
-      export async function down(db: Kysely<any>): Promise<void> {
-        await db.schema.dropTable('users').execute();
-      }
-    `,
-    `
-      import { Kysely } from 'kysely';
+        export async function down(db: Kysely<any>): Promise<void> {
+          await db.schema.dropTable('users').execute();
+        }
+      `,
+    },
+    {
+      name: 'drops in `down` are ignored (arrow function form)',
+      code: `
+        import { Kysely } from 'kysely';
 
-      export const up = async (db: Kysely<any>): Promise<void> => {
-        await db.schema.createTable('users').addColumn('id', 'integer').execute();
-      };
+        export const up = async (db: Kysely<any>): Promise<void> => {
+          await db.schema.createTable('users').addColumn('id', 'integer').execute();
+        };
 
-      export const down = async (db: Kysely<any>): Promise<void> => {
-        await db.schema.alterTable('users').dropColumn('id').execute();
-      };
-    `,
-    `
-      import { Kysely } from 'kysely';
+        export const down = async (db: Kysely<any>): Promise<void> => {
+          await db.schema.alterTable('users').dropColumn('id').execute();
+        };
+      `,
+    },
+    {
+      name: 'a function not named `up` is ignored',
+      code: `
+        import { Kysely } from 'kysely';
 
-      export const migrate = async (db: Kysely<any>): Promise<void> => {
-        await db.schema.dropTable('users').execute();
-      };
-    `,
+        export const migrate = async (db: Kysely<any>): Promise<void> => {
+          await db.schema.dropTable('users').execute();
+        };
+      `,
+    },
   ],
   invalid: [
     {
