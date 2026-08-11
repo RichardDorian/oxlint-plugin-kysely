@@ -1,6 +1,6 @@
 {
   "name": "oxlint-plugin-kysely",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Kysely rules for oxlint.",
   "keywords": [
     "kysely",
@@ -12,7 +12,12 @@
     "email": "richard.dorian2@proton.me",
     "url": "https://github.com/RichardDorian"
   },
+  "files": [
+    "dist"
+  ],
   "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
