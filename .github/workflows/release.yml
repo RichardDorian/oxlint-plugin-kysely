@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate tag
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check semver format
+        run: |
+          tag="${{ github.ref_name }}"
+          semver_regex='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\+([0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*))?$'
+
+          if ! [[ "$tag" =~ $semver_regex ]]; then
+            echo "::error::'$tag' is not a valid semver tag (expected e.g. v1.2.3, v1.2.3-beta.1)"
+            exit 1
+          fi
+
+      - name: Extract version
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish package to npm
+    needs: validate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write # Required for OIDC to use trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Set package version
+        run: pnpm exec -- npm version "${{ needs.validate.outputs.version }}" --no-git-tag-version --allow-same-version
+
+      - name: Build package
+        run: pnpm run build
+
+      - name: Publish to npm
+        # No git checks because we set the package version above making the branch dirty
+        run: pnpm publish --no-git-checks
