@@ -18,7 +18,9 @@ import { defineConfig } from 'oxlint';
 
 export default defineConfig({
   jsPlugins: ['oxlint-plugin-kysely'],
-  rules: {},
+  rules: {
+    'kysely/no-drop-in-up': 'error',
+  },
 });
 ```
 
@@ -27,11 +29,14 @@ Or, in `.oxlintrc.json`:
 ```jsonc
 {
   "jsPlugins": ["oxlint-plugin-kysely"],
-  "rules": {},
+  "rules": {
+    "kysely/no-drop-in-up": "error",
+  },
 }
 ```
 
 ## Rules
 
-| Rule | Description |
-| ---- | ----------- |
+| Rule                                                    | Description                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`kysely/no-drop-in-up`](./docs/rules/no-drop-in-up.md) | Disallow schema-dropping calls inside a migration's `up` function. |
