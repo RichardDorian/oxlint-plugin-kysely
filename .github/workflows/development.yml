@@ -43,6 +43,16 @@ jobs:
       - name: Run TypeScript compiler
         run: pnpm run typecheck
 
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Run tests
+        run: pnpm run test
+
   build:
     name: Build package
     runs-on: ubuntu-24.04
