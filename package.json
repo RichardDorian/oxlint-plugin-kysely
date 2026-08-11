@@ -19,8 +19,9 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "lint:github": "oxlint --format=github",
-    "typecheck": "tsc --noEmit",
-    "build": "tsc"
+    "typecheck": "tsc -p tsconfig.test.json",
+    "build": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
     "@oxlint/plugins": "1.77.0"
@@ -29,7 +30,8 @@
     "oxfmt": "0.62.0",
     "oxlint": "1.77.0",
     "oxlint-tsgolint": "7.0.2001",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "4.1.10"
   },
   "packageManager": "pnpm@11.21.0"
 }
