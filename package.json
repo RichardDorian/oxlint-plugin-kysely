@@ -31,11 +31,5 @@
     "oxlint-tsgolint": "7.0.2001",
     "typescript": "7.0.2"
   },
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "^11.21.0",
-      "onFail": "download"
-    }
-  }
+  "packageManager": "pnpm@11.21.0"
 }
